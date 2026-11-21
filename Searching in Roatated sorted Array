@@ -1,0 +1,408 @@
+package week01_basics;
+
+import java.util.Scanner;
+
+public class Binary_Seraching_L33 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("enter the size of an sorted rotatewd array ");
+        int size = sc.nextInt();
+
+        int[] arr = new int[size];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = sc.nextInt();
+        }
+        System.out.println("enter the target element you wan na find in this given array");
+        int target = sc.nextInt();
+
+        int res = targetRotated(arr , target );
+         if(res==-1){
+             System.out.println("element not found");
+         }else{
+             System.out.println("the target elemet is at index " + res);
+         }
+
+
+    }
+
+    static int targetRotated(int[] arr , int target ){
+        int start =0;
+        int end = arr.length -1;
+
+        while(start<=end) {
+            int mid = start + (end - start) / 2;
+
+            if (target == arr[mid]) {
+                return mid;
+            }
+
+            if (arr[start] > arr[mid]) {
+                if (target > arr[mid] && target <= arr[end]) {
+                    start = mid + 1;
+
+                }else{
+                    end = mid - 1;
+                }
+            } else if(arr[start]<=arr[mid]){
+                if(target>=arr[start] && target<arr[mid]){
+                    end = mid - 1;
+                }else{
+                    start = mid + 1 ;
+                }
+            }
+
+
+        }
+
+
+
+        return -1;
+
+    }
+}
+
+
+
+
+
+/*
+=========================================================
+LEETCODE 33: SEARCH IN ROTATED SORTED ARRAY
+MY LEARNING JOURNEY / REVISION
+=========================================================
+
+PROBLEM:
+Search for a target in a rotated sorted array.
+Return its index if found, otherwise return -1.
+
+Example:
+arr = [4, 5, 6, 7, 0, 1, 2]
+target = 0
+Answer = 4
+
+
+---------------------------------------------------------
+1. MY FIRST UNDERSTANDING
+---------------------------------------------------------
+
+I understood that a rotated sorted array has two parts.
+
+Example:
+[4, 5, 6, 7, 0, 1, 2]
+
+I knew that at least one half would be sorted.
+
+My initial thinking was:
+
+- First identify the sorted half.
+- Then check whether the target belongs to that half.
+- If not, search the other half.
+
+The basic idea was correct, but I was confused about
+how to handle all the possibilities in code.
+
+
+---------------------------------------------------------
+2. MY FIRST APPROACH AND WHERE I GOT STUCK
+---------------------------------------------------------
+
+My first code had these mistakes:
+
+
+  I didn't properly understand when the search range
+  is valid and when it becomes empty.
+
+
+
+- I initially checked only one sorted-half condition.
+
+- I was also confused about whether I needed two
+  separate while loops to search both halves.
+
+WHAT I LEARNED:
+
+We need only ONE while loop.
+
+We identify the sorted half in every iteration,
+check the target's range, and continue searching
+inside the remaining range.
+
+
+---------------------------------------------------------
+3. MY CONFUSION ABOUT THE TWO RANGE CONDITIONS
+---------------------------------------------------------
+
+I asked:
+
+"If we already check whether the target belongs
+to the right sorted half, why do we need to check
+whether it belongs to the left sorted half?"
+
+I initially thought that if one range condition
+was false, the target must automatically be in
+the other half.
+
+MY CORRECT UNDERSTANDING:
+
+We don't know beforehand which half is sorted.
+
+Sometimes the left half is sorted.
+Sometimes the right half is sorted.
+
+Therefore, we first identify which half is sorted.
+Then we check the target's range using THAT half's
+boundaries.
+
+LEFT HALF SORTED:
+
+arr[start] <= target < arr[mid]
+
+RIGHT HALF SORTED:
+
+arr[mid] < target <= arr[end]
+
+These are alternative checks, not two checks
+that must always execute one after another.
+
+
+---------------------------------------------------------
+4. THE BIGGEST MISTAKE I MADE:
+   HANDLING ONLY TWO POSSIBILITIES
+---------------------------------------------------------
+
+Initially, I handled:
+
+- Right half sorted and target inside it.
+- Left half sorted and target inside it.
+
+But I forgot what to do when the target was
+NOT inside the sorted half!
+
+This became clear when I dry-ran:
+
+arr = [4, 5, 6, 7, 0, 1, 2]
+target = 6
+
+ITERATION 1:
+
+start = 0
+end = 6
+mid = 3
+arr[mid] = 7
+
+Left half is sorted because:
+
+arr[start] <= arr[mid]
+4 <= 7
+
+Target 6 belongs to the left half.
+
+So:
+end = mid - 1
+end = 2
+
+ITERATION 2:
+
+start = 0
+end = 2
+mid = 1
+arr[mid] = 5
+
+Left half is sorted again.
+
+Now check:
+
+target >= arr[start] && target < arr[mid]
+
+6 >= 4 && 6 < 5
+
+FALSE!
+
+At this point my code was doing NOTHING.
+
+THIS WAS THE MISSING LOGIC.
+
+If the left half is sorted but target is NOT
+inside it, I must keep the right half.
+
+Therefore:
+
+start = mid + 1
+
+I realised that BOTH sorted-half branches need
+an inner else condition.
+
+
+---------------------------------------------------------
+5. MY FINAL UNDERSTANDING: ALL FOUR POSSIBILITIES
+---------------------------------------------------------
+
+RIGHT HALF IS SORTED:
+
+A. Target belongs to right half:
+   start = mid + 1
+
+B. Target does NOT belong to right half:
+   end = mid - 1
+
+
+LEFT HALF IS SORTED:
+
+A. Target belongs to left half:
+   end = mid - 1
+
+B. Target does NOT belong to left half:
+   start = mid + 1
+
+This was the main logic I was missing.
+
+Now all four possibilities are handled.
+
+
+---------------------------------------------------------
+6. MY CONFUSION ABOUT POINTERS
+---------------------------------------------------------
+
+I asked:
+
+"When the target is in the right half, is changing
+start = mid + 1 enough? Don't we also need to move end?"
+
+I was thinking that both pointers might need to
+move together.
+
+MY CORRECT UNDERSTANDING:
+
+start and end define the current search range.
+
+If I want to keep the right half:
+    start = mid + 1
+
+end remains unchanged.
+
+If I want to keep the left half:
+    end = mid - 1
+
+start remains unchanged.
+
+Only ONE pointer moves in each iteration.
+
+The unchanged pointer already marks the other
+boundary of the remaining search range.
+
+I must NOT reinitialize start and end.
+
+
+---------------------------------------------------------
+7. HOW I FINALLY UNDERSTOOD THE LOGIC
+---------------------------------------------------------
+
+We used this example:
+
+arr = [6, 7, 0, 1, 2, 3, 4, 5]
+target = 7
+
+Initially:
+
+start = 0
+end = 7
+mid = 3
+arr[mid] = 1
+
+Left sorted condition:
+
+6 <= 1  -> FALSE
+
+Therefore, right half is sorted.
+
+Check target range:
+
+1 < 7 <= 5  -> FALSE
+
+Target is not in the right sorted half.
+
+So:
+
+end = mid - 1
+
+New range:
+
+[6, 7, 0]
+
+Next iteration:
+
+start = 0
+end = 2
+mid = 1
+arr[mid] = 7
+
+Target found!
+
+Return index 1.
+
+
+---------------------------------------------------------
+8. OTHER IMPORTANT MISTAKES I CORRECTED
+---------------------------------------------------------
+
+- Used > instead of <= while identifying the
+  left sorted half.
+
+- Initially used the right-half range condition
+  in the wrong branch.
+
+- Used > instead of >= for the left range's
+  starting boundary. Target can equal arr[start].
+
+- Forgot the else condition in both branches.
+
+- Initially used while(start > end).
+
+Correct loop condition:
+
+while(start <= end)
+
+When start > end, the search range is empty.
+If the loop finishes without finding the target,
+return -1.
+
+
+---------------------------------------------------------
+9. MY FINAL TAKEAWAY
+---------------------------------------------------------
+
+I should not blindly memorise the four pointer cases.
+
+My thinking process should be:
+
+1. Is arr[mid] the target?
+2. Which half is sorted?
+3. Does the target belong to that sorted half?
+4. If yes, retain that half.
+5. If no, retain the other half.
+6. Repeat until found or the range becomes empty.
+
+Time Complexity: O(log n)
+Space Complexity: O(1)
+
+IMPORTANT:
+This solution assumes distinct array elements.
+
+
+---------------------------------------------------------
+MY PERSONAL REMINDER WHEN REVISING:
+
+My biggest difficulty was NOT identifying the
+sorted half.
+
+I was getting confused while handling what happens
+when the target is outside the sorted half.
+
+Remember the dry run with target = 6.
+That is where I discovered the missing else.
+
+When revisiting this question, first try solving
+it from scratch without looking at the old code.
+=========================================================
+*/
+
