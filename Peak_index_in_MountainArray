@@ -1,0 +1,115 @@
+package week01_basics;
+
+import java.util.Scanner;
+
+public class Peak_mountain_index {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("enter the size of an Mounatin array");
+        int  n = sc.nextInt();
+        System.out.println("enter the mountain array");
+        int[] arr = new int[n];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i]=sc.nextInt();
+        }
+
+        int res = findingPeak(arr);
+        if(res==-1){
+            System.out.println("invalid array  ");
+        }else{
+            System.out.println("peak is at position"+ " " +res);
+        }
+
+
+    }
+    static int findingPeak(int[] arr){
+        int start = 0;
+        int end = arr.length -1;
+        if(arr.length==0){
+            return -1;
+        }
+
+        while(start<=end){
+
+            int mid = start + (end - start)/2;
+            if(start == end){
+                return end;
+            }
+
+            if(arr[mid]>arr[mid+1]){
+                end = mid;
+            }else{
+                start = mid +1;
+            }
+        }
+
+
+       return -1;
+
+
+
+
+
+
+
+
+    }
+}
+
+
+
+/*
+ * PROBLEM: Peak Index in a Mountain Array
+ *
+ * APPROACH:
+ * - Used Binary Search instead of checking every element.
+ * - Initially thought of comparing mid with start/end,
+ *   but realised neighbouring elements give better information.
+ * - Compared arr[mid] with arr[mid + 1] to understand
+ *   which direction the peak could be in.
+ *
+ * MY QUESTIONS & LEARNINGS:
+ *
+ * 1. Why compare mid with mid + 1?
+ *    - If arr[mid] > arr[mid + 1], the peak could be
+ *      mid itself or somewhere on the left.
+ *    - If arr[mid] < arr[mid + 1], the peak must be
+ *      somewhere on the right.
+ *
+ * 2. Why use end = mid?
+ *    - Because mid itself could be the peak.
+ *    - Using mid - 1 would incorrectly eliminate it.
+ *
+ * 3. Why use start = mid + 1?
+ *    - Because mid is on the increasing slope,
+ *      so it cannot be the peak.
+ *
+ * 4. Why does start == end give the peak?
+ *    - Binary Search keeps eliminating the half that
+ *      cannot contain the peak.
+ *    - Eventually only one index remains.
+ *    - That index is the peak.
+ *
+ * 5. Can we return start or end?
+ *    - Yes. When start == end, both point to the peak.
+ *
+ * 6. What about an array with one element?
+ *    - start = 0, end = 0.
+ *    - start == end, so index 0 is returned.
+ *
+ * 7. println() vs return:
+ *    - println() only displays a message.
+ *    - return immediately exits the method and sends
+ *      a value back to the caller.
+ *
+ * IMPORTANT:
+ * - Check for an empty array before entering Binary Search.
+ * - This solution assumes the input is a valid mountain array.
+ * - The loop uses mid + 1, so the convergence condition
+ *   must prevent accessing beyond the array boundary.
+ *
+ * FINAL UNDERSTANDING:
+ * I don't need to explicitly check whether mid is greater
+ * than both neighbours. Comparing mid with its next element
+ * is enough to decide which side can contain the peak.
+ */
